@@ -4,8 +4,17 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from alembic.config import Config
+from alembic.script import ScriptDirectory
 from types import SimpleNamespace
 from uuid import uuid4
+
+
+def migration_heads():
+    root = Path(__file__).resolve().parents[1]
+    config = Config(str(root / 'alembic.ini'))
+    config.set_main_option('script_location', str(root / 'app/migrations'))
+    return set(ScriptDirectory.from_config(config).get_heads())
 
 # No developer .env or cloud credentials may be consulted by these tests.
 os.environ['HORSE_ENV_FILE'] = '/dev/null'
@@ -225,7 +234,7 @@ def test_alembic_upgrade_preserves_legacy_files_and_ids(tmp_path):
     with sqlite3.connect(path) as db:
         assert db.execute('SELECT id,email FROM users').fetchall()==[(9,'legacy@test.org')]
         assert db.execute('SELECT id,owner_id,object_key,sha256 FROM files').fetchall()==[(file_id,9,'originals/unchanged','a'*64)]
-        assert db.execute('SELECT version_num FROM alembic_version').fetchone()==('20261108_gateway',)
+        assert {row[0] for row in db.execute('SELECT version_num FROM alembic_version')} == migration_heads()
 
 
 def test_lifespan_requires_migrations_and_closes_client(tmp_path,monkeypatch):
@@ -246,7 +255,8 @@ def test_lifespan_requires_migrations_and_closes_client(tmp_path,monkeypatch):
             async with main.lifespan(main.app): pass
         async with engine.begin() as conn:
             await conn.execute(text('CREATE TABLE alembic_version (version_num VARCHAR(32) PRIMARY KEY)'))
-            await conn.execute(text("INSERT INTO alembic_version VALUES ('20261108_gateway')"))
+            for revision in migration_heads():
+                await conn.execute(text('INSERT INTO alembic_version VALUES (:revision)'), {'revision': revision})
         async with main.lifespan(main.app):
             assert main.app.state.annotation_client is client
             assert not client.closed

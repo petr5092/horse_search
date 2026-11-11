@@ -1,0 +1,1 @@
+"""Python-only annotation demo."""

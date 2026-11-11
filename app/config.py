@@ -1,5 +1,5 @@
 import os
-from typing import Optional
+from typing import Literal, Optional
 from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings
 
@@ -36,6 +36,9 @@ class Settings(BaseSettings):
     S3_DOWNLOAD_EXPIRES_SECONDS: int = Field(default=300, ge=1, le=3600)
 
     S1_DEV_MODE: bool = False
+    MVP_ENABLED: bool = False
+    MVP_STORAGE: Literal['local', 's3'] = 'local'
+    MVP_DATA_DIR: str = '.mvp-data/objects'
     S1_SEED_PASSWORD: str = 's1-local-password-change-me'
     MIGRATION_DATABASE_URL: Optional[str] = None
     API_CORS_ORIGINS: list[str] = ['http://localhost:3000', 'http://127.0.0.1:3000']
@@ -71,7 +74,10 @@ class Settings(BaseSettings):
         elif self.DATABASE_URL.startswith("postgresql://"):
             self.DATABASE_URL = self.DATABASE_URL.replace("postgresql://", "postgresql+asyncpg://")
         if self.MIGRATION_DATABASE_URL:
-            self.MIGRATION_DATABASE_URL = self.MIGRATION_DATABASE_URL.replace('postgresql://', 'postgresql+asyncpg://', 1).replace('sqlite:///', 'sqlite+aiosqlite:///', 1)
+            if self.MIGRATION_DATABASE_URL.startswith('postgresql://'):
+                self.MIGRATION_DATABASE_URL = self.MIGRATION_DATABASE_URL.replace('postgresql://', 'postgresql+asyncpg://', 1)
+            elif self.MIGRATION_DATABASE_URL.startswith('sqlite:///'):
+                self.MIGRATION_DATABASE_URL = self.MIGRATION_DATABASE_URL.replace('sqlite:///', 'sqlite+aiosqlite:///', 1)
         return self
 
     class Config:

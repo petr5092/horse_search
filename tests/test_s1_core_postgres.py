@@ -6,6 +6,8 @@ DB. The fixture resets its public schema and applies Alembic before the checks.
 import asyncio
 import os
 from pathlib import Path
+from alembic.config import Config
+from alembic.script import ScriptDirectory
 import subprocess
 import sys
 from types import SimpleNamespace
@@ -86,7 +88,9 @@ def test_postgres_migration_membership_and_schema_projection(pg_url):
         try:
             data = await context(sessions)
             async with sessions() as session, session.begin():
-                assert (await session.execute(text('SELECT version_num FROM alembic_version'))).scalar_one() == '20261108_gateway'
+                config = Config(str(Path(__file__).resolve().parents[1] / 'alembic.ini'))
+                config.set_main_option('script_location', str(Path(__file__).resolve().parents[1] / 'app/migrations'))
+                assert set((await session.execute(text('SELECT version_num FROM alembic_version'))).scalars()) == set(ScriptDirectory.from_config(config).get_heads())
                 assert (await get_project_access(session, data.project.id, data.user)).role == 'manager'
                 session.add(LabelSchemaVersion(schema_id=data.project.label_schema_id, version=2, project_id=data.project.id, labels=[{'id':'horse','name':'Horse'}]))
                 await session.flush()

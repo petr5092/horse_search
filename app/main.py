@@ -2,6 +2,8 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from alembic.config import Config
 from alembic.script import ScriptDirectory
@@ -36,11 +38,13 @@ async def lifespan(app: FastAPI):
                 raise RuntimeError('Database migrations are missing; run alembic upgrade head') from exc
             if actual != expected:
                 raise RuntimeError('Database migrations are pending; run alembic upgrade head')
-    app.state.annotation_client = AnnotationClient.from_settings(settings)
+    if not settings.MVP_ENABLED:
+        app.state.annotation_client = AnnotationClient.from_settings(settings)
     try:
         yield
     finally:
-        await app.state.annotation_client.aclose()
+        if not settings.MVP_ENABLED:
+            await app.state.annotation_client.aclose()
         await engine.dispose()
 
 
@@ -48,13 +52,23 @@ app = FastAPI(title=settings.PROJECT_NAME,version='0.2.0',lifespan=lifespan)
 app.add_middleware(CORSMiddleware,allow_origins=settings.API_CORS_ORIGINS,allow_credentials=True,
                    allow_methods=['*'],allow_headers=['*'])
 install_api_errors(app)
-for router in [router_users,router_files,router_projects,router_assets,router_annotation]:
+for router in [router_users,router_files,router_projects,router_assets]:
     app.include_router(router)
+
+if settings.MVP_ENABLED:
+    from app.mvp.router import router as router_mvp
+    app.include_router(router_mvp)
+    app.mount('/studio', StaticFiles(directory=Path(__file__).parent / 'mvp' / 'static', html=True), name='studio')
+else:
+    app.include_router(router_annotation)
 
 
 @app.get('/',tags=['Система'])
 async def root():
+    if settings.MVP_ENABLED:
+        return RedirectResponse('/studio/')
     return {'status':'online','system':settings.PROJECT_NAME,'docs':'/docs'}
 
 
-install_annotation_openapi(app)
+if not settings.MVP_ENABLED:
+    install_annotation_openapi(app)

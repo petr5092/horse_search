@@ -15,6 +15,7 @@ from app.files.models import StoredFile
 from app.projects.models import Project, ProjectMember, LabelSchemaVersion
 from app.assets.models import Asset, ImageVersion
 from app.annotation_gateway.models import GatewayOperation, GatewayOperationImage
+from app.mvp.models import MVPTask, MVPItem, MVPRevision, MVPCommand
 
 # this is the Alembic Config object
 config = context.config
