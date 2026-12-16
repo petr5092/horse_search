@@ -8,8 +8,8 @@
     "version": 1,
     "labels": [
       {
-        "id": "horse",
-        "name": "Лошадь"
+        "id": "object",
+        "name": "Объект"
       }
     ]
   },

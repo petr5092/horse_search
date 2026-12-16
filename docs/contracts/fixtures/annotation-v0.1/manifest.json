@@ -1,7 +1,7 @@
 {
   "contract_version": "0.1.0",
   "synthetic": true,
-  "description": "Technical rectangles, not real horses. Three independent synthetic sessions; no shared animal or duplicate bytes.",
+  "description": "Technical rectangles in three independent synthetic sessions with distinct image bytes.",
   "project_id": "00000000-0000-4000-8000-000000000001",
   "actors": {
     "admin": 1,
@@ -23,7 +23,7 @@
       "boxes": [
         {
           "id": "00000000-0000-4000-8000-000000000031",
-          "label_id": "horse",
+          "label_id": "object",
           "xmin": 80,
           "ymin": 120,
           "xmax": 300,
@@ -46,7 +46,7 @@
       "boxes": [
         {
           "id": "00000000-0000-4000-8000-000000000032",
-          "label_id": "horse",
+          "label_id": "object",
           "xmin": 320,
           "ymin": 200,
           "xmax": 640,

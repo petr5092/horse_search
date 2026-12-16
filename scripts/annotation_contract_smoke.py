@@ -129,7 +129,7 @@ def check_fixtures():
         for box in frame['boxes']:
             require(0 <= box['xmin'] < box['xmax'] <= 640 and
                     0 <= box['ymin'] < box['ymax'] <= 640, 'Fixture coordinates')
-            require(box['label_id'] == 'horse' and not box['occluded'] and not box['truncated'],
+            require(box['label_id'] in {label['id'] for label in create['label_schema']['labels']} and not box['occluded'] and not box['truncated'],
                     'Fixture box attributes')
             uuid.UUID(box['id'])
         # Check actual colored region, including the explicitly empty negative image.

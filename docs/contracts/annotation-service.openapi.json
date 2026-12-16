@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Horse Dataset Annotation Service",
+    "title": "Annotation Studio Service",
     "version": "0.1.0",
     "description": "Draft Go service contract. Internal HTTP API behind FastAPI. Owns annotation tasks, revisions, review and accepted snapshots. Business rules and delivery criteria: ../go-annotation-service-spec.md. All project mutations require idempotent request_id; no application implementation is included."
   },
@@ -219,8 +219,8 @@
                       "version": 1,
                       "labels": [
                         {
-                          "id": "horse",
-                          "name": "Лошадь"
+                          "id": "object",
+                          "name": "Объект"
                         }
                       ]
                     },
@@ -591,8 +591,8 @@
                         "version": 1,
                         "labels": [
                           {
-                            "id": "horse",
-                            "name": "Лошадь"
+                            "id": "object",
+                            "name": "Объект"
                           }
                         ]
                       },
@@ -701,7 +701,7 @@
                       "boxes": [
                         {
                           "id": "00000000-0000-4000-8000-000000000006",
-                          "label_id": "horse",
+                          "label_id": "object",
                           "xmin": 100.5,
                           "ymin": 80,
                           "xmax": 310,
@@ -778,7 +778,7 @@
                       "boxes": [
                         {
                           "id": "00000000-0000-4000-8000-000000000006",
-                          "label_id": "horse",
+                          "label_id": "object",
                           "xmin": 100.5,
                           "ymin": 80,
                           "xmax": 310,
@@ -861,7 +861,7 @@
                     "boxes": [
                       {
                         "id": "00000000-0000-4000-8000-000000000006",
-                        "label_id": "horse",
+                        "label_id": "object",
                         "xmin": 100.5,
                         "ymin": 80,
                         "xmax": 310,
@@ -1045,7 +1045,7 @@
                       "boxes": [
                         {
                           "id": "00000000-0000-4000-8000-000000000006",
-                          "label_id": "horse",
+                          "label_id": "object",
                           "xmin": 100.5,
                           "ymin": 80,
                           "xmax": 310,
@@ -1832,8 +1832,8 @@
                             "version": 1,
                             "labels": [
                               {
-                                "id": "horse",
-                                "name": "Лошадь"
+                                "id": "object",
+                                "name": "Объект"
                               }
                             ]
                           },
@@ -1842,7 +1842,7 @@
                           "boxes": [
                             {
                               "id": "00000000-0000-4000-8000-000000000006",
-                              "label_id": "horse",
+                              "label_id": "object",
                               "xmin": 100.5,
                               "ymin": 80,
                               "xmax": 310,
@@ -2112,8 +2112,8 @@
         ],
         "examples": [
           {
-            "id": "horse",
-            "name": "Лошадь"
+            "id": "object",
+            "name": "Объект"
           }
         ]
       },
@@ -2151,8 +2151,8 @@
             "version": 1,
             "labels": [
               {
-                "id": "horse",
-                "name": "Лошадь"
+                "id": "object",
+                "name": "Объект"
               }
             ]
           }
@@ -2276,7 +2276,7 @@
         "examples": [
           {
             "id": "00000000-0000-4000-8000-000000000006",
-            "label_id": "horse",
+            "label_id": "object",
             "xmin": 100.5,
             "ymin": 80,
             "xmax": 310,
@@ -2491,7 +2491,7 @@
             "boxes": [
               {
                 "id": "00000000-0000-4000-8000-000000000006",
-                "label_id": "horse",
+                "label_id": "object",
                 "xmin": 100.5,
                 "ymin": 80,
                 "xmax": 310,
@@ -2635,7 +2635,7 @@
             "boxes": [
               {
                 "id": "00000000-0000-4000-8000-000000000006",
-                "label_id": "horse",
+                "label_id": "object",
                 "xmin": 100.5,
                 "ymin": 80,
                 "xmax": 310,
@@ -2801,8 +2801,8 @@
               "version": 1,
               "labels": [
                 {
-                  "id": "horse",
-                  "name": "Лошадь"
+                  "id": "object",
+                  "name": "Объект"
                 }
               ]
             },
@@ -2981,8 +2981,8 @@
               "version": 1,
               "labels": [
                 {
-                  "id": "horse",
-                  "name": "Лошадь"
+                  "id": "object",
+                  "name": "Объект"
                 }
               ]
             },
@@ -3661,8 +3661,8 @@
               "version": 1,
               "labels": [
                 {
-                  "id": "horse",
-                  "name": "Лошадь"
+                  "id": "object",
+                  "name": "Объект"
                 }
               ]
             },
@@ -3671,7 +3671,7 @@
             "boxes": [
               {
                 "id": "00000000-0000-4000-8000-000000000006",
-                "label_id": "horse",
+                "label_id": "object",
                 "xmin": 100.5,
                 "ymin": 80,
                 "xmax": 310,
@@ -3742,8 +3742,8 @@
                   "version": 1,
                   "labels": [
                     {
-                      "id": "horse",
-                      "name": "Лошадь"
+                      "id": "object",
+                      "name": "Объект"
                     }
                   ]
                 },
@@ -3752,7 +3752,7 @@
                 "boxes": [
                   {
                     "id": "00000000-0000-4000-8000-000000000006",
-                    "label_id": "horse",
+                    "label_id": "object",
                     "xmin": 100.5,
                     "ymin": 80,
                     "xmax": 310,
