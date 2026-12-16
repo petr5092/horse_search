@@ -349,3 +349,15 @@ def test_core_rejects_database_invalid_text_without_mutations(core,invalid_chara
     send('POST',f'/api/projects/{pid}/label-schema-versions',{'labels':[{'id':'horse','name':bad}]},'/labels/0/name',user=2)
     schemas=core.api.get(f'/api/projects/{pid}/label-schema-versions',headers=core.auth(2)).json()
     assert len(schemas)==1 and schemas[0]['version']==1
+
+
+def test_project_creation_default_and_custom_classes(core):
+    pid=project(core)
+    versions=core.api.get(f'/api/projects/{pid}/label-schema-versions',headers=core.auth(2)).json()
+    assert versions[0]['labels']==[{'id':'object','name':'Объект'}]
+    response=core.api.post('/api/projects',headers=core.auth(),json={'name':'Custom','manager_id':2,'labels':[{'id':'cat','name':'Кошка'}]})
+    assert response.status_code==201,response.text
+    versions=core.api.get(f'/api/projects/{response.json()["id"]}/label-schema-versions',headers=core.auth(2)).json()
+    assert versions[0]['labels']==[{'id':'cat','name':'Кошка'}]
+    duplicate=core.api.post('/api/projects',headers=core.auth(),json={'name':'Invalid','manager_id':2,'labels':[{'id':'cat','name':'Кошка'},{'id':'cat','name':'Кот'}]})
+    assert duplicate.status_code==422

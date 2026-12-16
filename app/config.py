@@ -5,7 +5,7 @@ from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
-    PROJECT_NAME: str = "Horse Dataset Studio API"
+    PROJECT_NAME: str = "Annotation Studio API"
 
     # PostgreSQL configuration (как в репозитории )
     POSTGRES_HOST: Optional[str] = None

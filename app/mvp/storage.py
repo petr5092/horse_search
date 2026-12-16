@@ -27,12 +27,8 @@ def normalize(data):
                 rgb.paste(rgba, mask=rgba.getchannel('A'))
             else:
                 rgb = image.convert('RGB')
-            scale = min(640 / rgb.width, 640 / rgb.height)
-            rgb = rgb.resize((max(1, round(rgb.width * scale)), max(1, round(rgb.height * scale))), Image.Resampling.LANCZOS)
-            canvas = Image.new('RGB', (640, 640), (114, 114, 114))
-            canvas.paste(rgb, ((640-rgb.width)//2, (640-rgb.height)//2))
             output = io.BytesIO()
-            canvas.save(output, format='JPEG', quality=95)
+            rgb.save(output, format='JPEG', quality=95)
             return output.getvalue()
     except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError) as exc:
         raise HTTPException(422, 'Invalid JPEG/PNG image') from exc
@@ -68,8 +64,17 @@ def storage_errors(function):
 def put(data, kind, selected):
     key = f'{uuid4()}.{kind}'
     if selected == 'local':
-        with local_path(key).open('xb') as file:
-            file.write(data)
+        path = local_path(key)
+        with path.open('xb') as file:
+            try:
+                file.write(data)
+            except OSError:
+                # This handle was exclusively created by this call.
+                try:
+                    path.unlink()
+                except OSError:
+                    pass
+                raise
     else:
         from app.files.storage import get_storage
         storage = get_storage()

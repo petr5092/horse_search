@@ -19,6 +19,10 @@ class MVPTask(Base):
     lock_version = Column(Integer, nullable=False, default=0)
     review_comment = Column(String(4000), nullable=False, default='')
     export_bytes = Column(LargeBinary, nullable=True)
+    label_schema = Column(JSON, nullable=True)  # NULL denotes legacy version-1 tasks.
+    object_name_template = Column(String(255), nullable=False, default='{class}-{index}')
+    import_key = Column(String(64), nullable=True)
+    __table_args__ = (UniqueConstraint('project_id', 'import_key', name='uq_mvp_task_import'),)
 
 
 class MVPItem(Base):
@@ -26,6 +30,7 @@ class MVPItem(Base):
     id = Column(String(36), primary_key=True, default=uid)
     task_id = Column(String(36), ForeignKey('mvp_tasks.id'), nullable=False, index=True)
     name = Column(String(255), nullable=False)
+    position = Column(Integer, nullable=False, default=0)
     storage_backend = Column(String(16), nullable=False)
     image_key = Column(String(255), nullable=False)
     original_key = Column(String(255), nullable=False)

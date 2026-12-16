@@ -20,17 +20,13 @@ class Input(BaseModel):
     @classmethod
     def database_safe_text(cls, value):
         if isinstance(value, str):
-            if '\x00' in value:
-                raise ValueError('Text must not contain NUL characters')
+            if any(char in value for char in ('\x00','\r','\n')):
+                raise ValueError('Text must not contain NUL or line breaks')
             try:
                 value.encode('utf-8')
             except UnicodeEncodeError:
                 raise ValueError('Text must contain valid UTF-8 characters') from None
         return value
-
-class ProjectCreate(Input):
-    name: str = Field(min_length=1, max_length=255)
-    manager_id: int = Field(gt=0)
 
 class ProjectPatch(Input):
     name: Optional[str] = Field(default=None, min_length=1, max_length=255)
@@ -53,6 +49,12 @@ class SchemaInput(Input):
         return self
 
 
+class ProjectCreate(SchemaInput):
+    name: str = Field(min_length=1, max_length=255)
+    manager_id: int = Field(gt=0)
+    labels: list[Label] = Field(default_factory=lambda: [Label(id='object', name='Объект')], min_length=1, max_length=100)
+
+
 def project_json(project):
     return {key:getattr(project,key) for key in ['id','name','state','label_schema_id','current_label_schema_version']}
 
@@ -71,7 +73,7 @@ async def create_project(payload: ProjectCreate, user=Depends(get_current_user),
         session.add(project)
         await session.flush()
         session.add(ProjectMember(project_id=project.id,user_id=manager.id,role='manager'))
-        session.add(LabelSchemaVersion(schema_id=project.label_schema_id,version=1,project_id=project.id,labels=[{'id':'horse','name':'Лошадь'}]))
+        session.add(LabelSchemaVersion(schema_id=project.label_schema_id,version=1,project_id=project.id,labels=[label.model_dump() for label in payload.labels]))
     return project_json(project)
 
 @router.get('')
